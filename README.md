@@ -38,60 +38,56 @@ Boilerplate project Go dengan **Gin Framework**, **PostgreSQL**, arsitektur modu
 ## Arsitektur
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                    cmd/server/                       │
-│                   main.go                           │
-│         Entry point + Graceful Shutdown              │
-│                                                     │
-│                    cmd/migrate/                      │
-│                   main.go                           │
-│         Standalone migration CLI                     │
-│         (baca .env → connect DB → apply SQL)         │
-├─────────────────────────────────────────────────────┤
-│                   internal/                          │
-│  ┌──────────────┐ ┌──────────┐ ┌────────────────┐   │
-│  │  transport/  │ │  config  │ │   database     │   │
-│  │  router.go   │ │ .env     │ │   sqlx         │   │
-│  │  wiring      │ │ loader   │ │   connect      │   │
-│  │  semua modul │ └──────────┘ │   migration    │   │
-│  └──────────────┘             │   runner        │   │
-│  ┌──────────────┐ ┌──────────┐ └────────────────┘   │
-│  │  middleware/  │ │  model   │                       │
-│  │  error.go     │ │ domain   │                       │
-│  │  AppError     │ │ structs  │                       │
-│  │  ErrorHandler │ └──────────┘                       │
-│  │  Recovery     │ ┌──────────────┐                   │
-│  └──────────────┘ │  pkg/response │                   │
-│                   │  JSON helpers │                   │
-│                   └──────────────┘                   │
-├─────────────────────────────────────────────────────┤
-│                    module/{domain}/                   │
-│  ┌──────────────┐ ┌──────────────┐                   │
-│  │ {domain}.    │ │ {domain}.    │                   │
-│  │ http.go      │ │ handler.go   │                   │
-│  │ routes       │ │ handlers     │                   │
-│  │ wiring       │ │ (parse → call│                   │
-│  │              │ │  → respond)  │                   │
-│  └──────────────┘ └──────────────┘                   │
-│  ┌──────────────┐ ┌──────────────┐                   │
-│  │ {domain}.    │ │ {domain}.    │                   │
-│  │ service.go   │ │repository.go │                   │
-│  │ interface    │ │ DB queries   │                   │
-│  │ + impl       │ │ sqlx         │                   │
-│  │ business     │ │ transactions │                   │
-│  │ logic        │ └──────────────┘                   │
-│  └──────────────┘ ┌──────────────┐                   │
-│                   │ {domain}.    │                   │
-│                   │ validation.go│                   │
-│                   │ request      │                   │
-│                   │ structs      │                   │
-│                   │ + binding    │                   │
-│                   │ tags         │                   │
-│                   └──────────────┘                   │
-├─────────────────────────────────────────────────────┤
-│                    migrations/                        │
-│               Raw SQL migration files                │
-└─────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────┐
+│                      ENTRY POINT                       │
+│                                                       │
+│  ┌───────────────┐  ┌──────────────────────────────┐  │
+│  │  cmd/server/  │  │      cmd/migrate/            │  │
+│  │   main.go     │  │       main.go                │  │
+│  │   graceful    │  │  standalone migration CLI    │  │
+│  │   shutdown    │  │  .env → DB → apply SQL       │  │
+│  └──────┬────────┘  └──────────────────────────────┘  │
+├─────────┼─────────────────────────────────────────────┤
+│         ▼                                              │
+│                     INTERNAL LAYER                     │
+│                                                       │
+│  ┌────────────┐ ┌──────────┐ ┌──────────────────┐     │
+│  │ config/   │ │ database │ │     model/       │     │
+│  │ loader    │ │ sqlx     │ │  domain structs  │     │
+│  │ .env      │ │ connect  │ │  db + json tags  │     │
+│  │ DSN       │ │ migrate  │ └──────────────────┘     │
+│  └────────────┘ └──────────┘                          │
+│  ┌────────────────┐ ┌────────────────────┐            │
+│  │  middleware/    │ │   pkg/response    │            │
+│  │  AppError       │ │   JSON helpers    │            │
+│  │  ErrorHandler   │ └────────────────────┘            │
+│  │  Recovery       │                                   │
+│  │  RequestLogger  │  ┌────────────────────┐           │
+│  │  Security       │  │  transport/       │           │
+│  └────────────────┘  │  router.go         │           │
+│                      │  wiring modul      │           │
+│                      └──────────┬─────────┘           │
+├─────────────────────────────────┼─────────────────────┤
+│                                 ▼                      │
+│                     MODULE LAYER                       │
+│                                                       │
+│               module/{domain}/                        │
+│                                                       │
+│   ┌───────────────────────────────────────────┐      │
+│   │  {domain}.http.go     →  route binding    │      │
+│   │  {domain}.handler.go  →  parse → respond  │      │
+│   │  {domain}.service.go  →  business logic   │      │
+│   │  {domain}.repository  →  SQL queries      │      │
+│   │  {domain}.validation  →  request structs  │      │
+│   │  {domain}.query.go    →  query constants  │      │
+│   └───────────────────────────────────────────┘      │
+│                                                       │
+│            ┌───────────────────────────┐              │
+│            │  migrations/              │              │
+│            │  *.sql files              │              │
+│            │  schema_migrations table  │              │
+│            └───────────────────────────┘              │
+└───────────────────────────────────────────────────────┘
 ```
 
 ---
