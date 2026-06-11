@@ -1,0 +1,34 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  bin = "tmp/bin/server"
+  cmd = "go build -o ./tmp/bin/server ./cmd/server"
+  delay = 1000
+  exclude_dir = ["tmp", "bin", "vendor", ".git"]
+  exclude_regex = [".*_test.go"]
+  exclude_unchanged = true
+  follow_symlink = false
+  full_bin = ""
+  include_dir = ["cmd", "internal", "module"]
+  include_ext = ["go", "env"]
+  kill_delay = "0s"
+  log = "build-errors.log"
+  send_interrupt = true
+  stop_on_error = true
+
+[color]
+  app = ""
+  build = "yellow"
+  main = "green"
+  runner = "cyan"
+  watcher = "magenta"
+
+[log]
+  time = false
+
+[misc]
+  clean_on_exit = true
+
+[screen]
+  clear_on_rebuild = true

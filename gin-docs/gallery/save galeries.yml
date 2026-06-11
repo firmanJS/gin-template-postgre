@@ -1,0 +1,25 @@
+info:
+  name: save galeries
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/api/v1/galleries
+  body:
+    type: multipart-form
+    data:
+      - name: title
+        type: text
+        value: barang sambal
+      - name: file
+        type: file
+        value:
+          - /Users/fimz/Downloads/13f1c7fcce881372028243211968ca32.jpg
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

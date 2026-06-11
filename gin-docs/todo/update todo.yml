@@ -1,0 +1,22 @@
+info:
+  name: update todo
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:8080/api/v1/todos/12
+  body:
+    type: json
+    data: |-
+      {
+        "title":"bangkuang",
+        "login":"asc"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
